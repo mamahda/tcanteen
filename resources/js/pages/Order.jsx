@@ -21,6 +21,7 @@ import {
   Alert,
   ThemeProvider,
   createTheme,
+  Button,
 } from "@mui/material";
 import {
   ExpandMore,
@@ -33,11 +34,12 @@ import {
   AccessTime,
   ShoppingBag,
   HighlightOff,
+  ArrowBack,
 } from "@mui/icons-material";
 import api from "../services/api";
 import OrderPayment from "../components/OrderPayment";
 import Navbar from "../components/Navbar";
-import { router, usePage } from "@inertiajs/react";
+import { Head, router, usePage } from "@inertiajs/react";
 
 const theme = createTheme({
   typography: {
@@ -229,31 +231,31 @@ export default function DashboardOrders({
   const getStatusConfig = (status) => {
     const configs = {
       pending: {
-        label: "Pending",
+        label: "Menunggu",
         color: "#ff9800",
         bgcolor: alpha("#ff9800", 0.1),
         icon: Schedule,
       },
       "request cancellation": {
-        label: "Request Cancellation",
+        label: "Minta dibatalkan",
         color: "#f44336",
         bgcolor: alpha("#f44336", 0.1),
         icon: HighlightOff,
       },
       processing: {
-        label: "Processing",
+        label: "Diproses",
         color: "#2196f3",
         bgcolor: alpha("#2196f3", 0.1),
         icon: LocalShipping,
       },
       completed: {
-        label: "Completed",
+        label: "Selesai",
         color: "#4caf50",
         bgcolor: alpha("#4caf50", 0.1),
         icon: CheckCircle,
       },
       cancelled: {
-        label: "Cancelled",
+        label: "Dibatalkan",
         color: "#ff0000ff",
         bgcolor: alpha("#cb0808ff", 0.1),
         icon: HighlightOff,
@@ -281,10 +283,12 @@ export default function DashboardOrders({
 
   return (
     <ThemeProvider theme={theme}>
+      <Head title="Pesanan saya" />
       <Box
         sx={{
-          p: 3,
-          width: "100vw",
+          p: { xs: 2, sm: 3 },
+          width: "100%",
+          boxSizing: "border-box",
           bgcolor: "#f8f9fa",
           minHeight: "100vh",
         }}
@@ -300,25 +304,31 @@ export default function DashboardOrders({
         />
         {/* Header */}
         <Box sx={{ mb: 4, mt: 10 }}>
+          <Button
+            startIcon={<ArrowBack />}
+            onClick={() => router.visit("/")}
+            sx={{ mb: 2, ml: -1, textTransform: "none", fontWeight: 600 }}
+          >
+            Kembali ke menu
+          </Button>
           <Typography
             variant="h4"
             sx={{
               fontWeight: 700,
               mb: 1,
               fontFamily: "Inter, sans-serif",
-              background: "linear-gradient(45deg, #050163ff, #2c96c1ff)",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
+              color: "#30468b",
+              fontSize: { xs: "1.75rem", sm: "2.125rem" },
             }}
           >
-            Dashboard Orders
+            Pesanan saya
           </Typography>
           <Typography
             variant="body2"
             color="text.secondary"
             sx={{ fontFamily: "Inter, sans-serif" }}
           >
-            Kelola dan pantau semua pesanan
+            Pantau status dan pembayaran pesananmu di sini.
           </Typography>
         </Box>
 
@@ -338,6 +348,9 @@ export default function DashboardOrders({
             onChange={(e, val) => setTabValue(val)}
             textColor="primary"
             indicatorColor="primary"
+            variant="scrollable"
+            scrollButtons="auto"
+            allowScrollButtonsMobile
             sx={{
               "& .MuiTab-root": {
                 fontWeight: 600,
@@ -362,25 +375,25 @@ export default function DashboardOrders({
             <Tab
               icon={<Schedule sx={{ fontSize: 20, mb: 0.5 }} />}
               iconPosition="start"
-              label="Pending"
+              label="Menunggu"
               value="Pending"
             />
             <Tab
               icon={<LocalShipping sx={{ fontSize: 20, mb: 0.5 }} />}
               iconPosition="start"
-              label="Processing"
+              label="Diproses"
               value="Processing"
             />
             <Tab
               icon={<CheckCircle sx={{ fontSize: 20, mb: 0.5 }} />}
               iconPosition="start"
-              label="Completed"
+              label="Selesai"
               value="Completed"
             />
             <Tab
               icon={<HighlightOff sx={{ fontSize: 20, mb: 0.5 }} />}
               iconPosition="start"
-              label="Cancelled"
+              label="Dibatalkan"
               value="Cancelled"
             />
           </Tabs>
@@ -407,8 +420,11 @@ export default function DashboardOrders({
                   color="text.secondary"
                   sx={{ fontFamily: "Inter, sans-serif" }}
                 >
-                  Tidak ada order {tabValue.toLowerCase()}
+                  Belum ada pesanan {({ Pending: "menunggu", Processing: "diproses", Completed: "selesai", Cancelled: "dibatalkan" })[tabValue] || ""}
                 </Typography>
+                <Button variant="contained" sx={{ mt: 3, textTransform: "none" }} onClick={() => router.visit("/")}>
+                  Lihat menu
+                </Button>
               </Paper>
             ) : (
               filteredOrders.map((order) => {
@@ -432,12 +448,12 @@ export default function DashboardOrders({
                       },
                     }}
                   >
-                    <CardContent sx={{ p: 3 }}>
+                    <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
                       <Box
                         display="flex"
                         alignItems="center"
                         justifyContent="space-between"
-                        sx={{ cursor: "pointer" }}
+                        sx={{ cursor: "pointer", flexWrap: "wrap", rowGap: 2, columnGap: 2 }}
                         onClick={() => handleExpand(order.id)}
                       >
                         <Box
@@ -533,6 +549,7 @@ export default function DashboardOrders({
                           direction="row"
                           spacing={1.5}
                           alignItems="center"
+                          sx={{ ml: { xs: 0, sm: "auto" }, width: { xs: "100%", sm: "auto" }, justifyContent: { xs: "space-between", sm: "flex-end" } }}
                         >
                           <Box sx={{ textAlign: "right" }}>
                             <Typography
@@ -546,6 +563,7 @@ export default function DashboardOrders({
                               variant="h6"
                               sx={{
                                 fontWeight: 700,
+                                whiteSpace: "nowrap",
                                 color: statusConfig.color,
                                 fontFamily: "Inter, sans-serif",
                               }}
@@ -573,6 +591,7 @@ export default function DashboardOrders({
                           />
 
                           <IconButton
+                            aria-label={`Batalkan order #${order.id}`}
                             disabled={(order.payment && order.payment.status !== "pending") || order.status !== "Pending"}
                             onClick={(e) => {
                               e.stopPropagation();
@@ -587,6 +606,8 @@ export default function DashboardOrders({
                           </IconButton>
 
                           <IconButton
+                            aria-label={expanded === order.id ? `Tutup detail order #${order.id}` : `Lihat detail order #${order.id}`}
+                            aria-expanded={expanded === order.id}
                             sx={{
                               bgcolor: alpha("#000", 0.04),
                               transition: "all 0.3s ease",
@@ -728,7 +749,7 @@ export default function DashboardOrders({
             }}
           >
             <Schedule sx={{ mr: 1.5, fontSize: 20, color: "#b00710ff" }} />
-            Cancel Order
+            Batalkan pesanan
           </MenuItem>
         </Menu>
         <Snackbar

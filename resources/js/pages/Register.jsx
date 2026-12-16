@@ -12,9 +12,10 @@ import {
   Dialog,
   DialogContent,
 } from "@mui/material";
+import { ArrowBack } from "@mui/icons-material";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import RestaurantIcon from "@mui/icons-material/Restaurant";
-import { router, Link as InertiaLink } from "@inertiajs/react";
+import { Head, router, Link as InertiaLink } from "@inertiajs/react";
 import { CheckCircle } from "lucide-react";
 
 const darkTheme = createTheme({
@@ -50,7 +51,7 @@ export default function RegisterPage() {
     setError("");
 
     if (password !== confirmPassword) {
-      setError("Passwords do not match");
+      setError("Kata sandi dan ulangannya belum sama.");
       return;
     }
 
@@ -83,10 +84,11 @@ export default function RegisterPage() {
 
   return (
     <ThemeProvider theme={darkTheme}>
+      <Head title="Daftar" />
       <Box
         sx={{
           minHeight: "100vh",
-          width: "100vw",
+          width: "100%",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -103,6 +105,14 @@ export default function RegisterPage() {
               borderRadius: 2,
             }}
           >
+            <Button
+              startIcon={<ArrowBack />}
+              onClick={() => router.visit("/")}
+              sx={{ mb: 2, ml: -1, textTransform: "none", fontWeight: 600, color: "#30468b" }}
+            >
+              Kembali ke beranda
+            </Button>
+
             {/* Logo */}
             <Box sx={{ mb: 3 }}>
               <Box
@@ -134,12 +144,12 @@ export default function RegisterPage() {
                   variant="h6"
                   sx={{ color: "black", fontWeight: 600 }}
                 >
-                  Welcome to CanteenTC
+                  TCanteen
                 </Typography>
               </Box>
 
               <Typography variant="h4" sx={{ fontWeight: 600, color: "black" }}>
-                Sign up
+                Daftar
               </Typography>
             </Box>
 
@@ -152,12 +162,14 @@ export default function RegisterPage() {
               )}
 
               <Box sx={{ mb: 2 }}>
-                <Typography variant="body2" sx={{ mb: 1, color: "black" }}>
-                  Name
+                <Typography component="label" htmlFor="name" variant="body2" sx={{ mb: 1, color: "black", display: "block" }}>
+                  Nama lengkap
                 </Typography>
                 <TextField
                   fullWidth
-                  placeholder="Your full name"
+                  id="name"
+                  autoComplete="name"
+                  placeholder="Nama sesuai pesanan"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
@@ -180,13 +192,15 @@ export default function RegisterPage() {
               </Box>
 
               <Box sx={{ mb: 2 }}>
-                <Typography variant="body2" sx={{ mb: 1, color: "black" }}>
+                <Typography component="label" htmlFor="email" variant="body2" sx={{ mb: 1, color: "black", display: "block" }}>
                   Email
                 </Typography>
                 <TextField
                   fullWidth
+                  id="email"
+                  autoComplete="email"
                   type="email"
-                  placeholder="your@email.com"
+                  placeholder="nama@email.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -209,13 +223,14 @@ export default function RegisterPage() {
               </Box>
 
               <Box sx={{ mb: 2 }}>
-                <Typography variant="body2" sx={{ mb: 1, color: "black" }}>
-                  Password
+                <Typography component="label" htmlFor="password" variant="body2" sx={{ mb: 1, color: "black", display: "block" }}>
+                  Kata sandi
                 </Typography>
                 <TextField
                   fullWidth
+                  id="password"
+                  autoComplete="new-password"
                   type="password"
-                  placeholder="••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
@@ -238,13 +253,14 @@ export default function RegisterPage() {
               </Box>
 
               <Box sx={{ mb: 3 }}>
-                <Typography variant="body2" sx={{ mb: 1, color: "black" }}>
-                  Re-enter Password
+                <Typography component="label" htmlFor="password_confirmation" variant="body2" sx={{ mb: 1, color: "black", display: "block" }}>
+                  Ulangi kata sandi
                 </Typography>
                 <TextField
                   fullWidth
+                  id="password_confirmation"
+                  autoComplete="new-password"
                   type="password"
-                  placeholder="••••••"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   required
@@ -281,7 +297,7 @@ export default function RegisterPage() {
                   },
                 }}
               >
-                Sign up
+                Daftar
               </Button>
 
               <Box
@@ -294,7 +310,7 @@ export default function RegisterPage() {
                 }}
               >
                 <Typography variant="body2" sx={{ color: "black" }}>
-                  Already have an account?{" "}
+                  Sudah punya akun?{" "}
                   <Link
                     component={InertiaLink}
                     href="/login"
@@ -304,7 +320,7 @@ export default function RegisterPage() {
                       fontWeight: 500,
                     }}
                   >
-                    Sign in
+                    Masuk
                   </Link>
                 </Typography>
               </Box>
@@ -338,7 +354,7 @@ export default function RegisterPage() {
                 variant="body1"
                 sx={{ color: "black", fontWeight: 500 }}
               >
-                Signing up...
+                Mendaftarkan…
               </Typography>
             </Box>
           </DialogContent>
@@ -379,13 +395,13 @@ export default function RegisterPage() {
                 <CheckCircle size={36} color="white" />
               </Box>
               <Typography variant="h6" sx={{ color: "black", fontWeight: 600 }}>
-                Registration Successful!
+                Akun berhasil dibuat
               </Typography>
               <Typography
                 variant="body2"
                 sx={{ color: "grey.600", textAlign: "center" }}
               >
-                Redirecting to login...
+                Mengarahkan ke halaman masuk…
               </Typography>
             </Box>
           </DialogContent>

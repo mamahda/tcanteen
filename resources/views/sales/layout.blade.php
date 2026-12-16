@@ -13,11 +13,14 @@
         td, th { padding: 11px 5px; text-align: left; border-bottom: 1px solid #dbe2eb; overflow-wrap: anywhere }
         th { color: #455571; font-size: 13px } .money { text-align: right; font-variant-numeric: tabular-nums }
         .total { text-align: right; font-size: 20px; margin: 20px 0; font-weight: bold }
+        .back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 8px; color: #30468b; font-weight: 600; text-decoration: none }
+        .back:hover { text-decoration: underline }
         button { background: #28477e; color: white; border: 0; border-radius: 6px; padding: 10px 16px; cursor: pointer }
-        @media print { @page { margin: 16mm } body { background: white } main { margin: 0; padding: 0; max-width: none } button { display: none } tr { break-inside: avoid } }
+        @media print { @page { margin: 16mm } body { background: white } main { margin: 0; padding: 0; max-width: none } button, .back { display: none } tr { break-inside: avoid } }
     </style>
 </head>
 <body><main>
+    <a class="back" href="@yield('back_href', '/')">← @yield('back_label', 'Kembali')</a>
     <header><strong>TCanteen</strong><button onclick="window.print()">Cetak / Simpan PDF</button></header>
     @yield('content')
 </main></body>

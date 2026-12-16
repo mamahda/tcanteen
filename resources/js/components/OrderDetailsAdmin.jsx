@@ -99,31 +99,31 @@ export default function DashboardOrders({ initialOrders = [] }) {
   const getStatusConfig = (status) => {
     const configs = {
       pending: {
-        label: "Pending",
+        label: "Menunggu",
         color: "#ff9800",
         bgcolor: alpha("#ff9800", 0.1),
         icon: Schedule,
       },
       "request cancellation": {
-        label: "Request Cancellation",
+        label: "Minta dibatalkan",
         color: "#f44336",
         bgcolor: alpha("#f44336", 0.1),
         icon: CancelRounded,
       },
       processing: {
-        label: "Processing",
+        label: "Diproses",
         color: "#2196f3",
         bgcolor: alpha("#2196f3", 0.1),
         icon: FastfoodRounded,
       },
       completed: {
-        label: "Completed",
+        label: "Selesai",
         color: "#4caf50",
         bgcolor: alpha("#4caf50", 0.1),
         icon: CheckCircle,
       },
       cancelled: {
-        label: "Cancelled",
+        label: "Dibatalkan",
         color: "#eb0606ff",
         bgcolor: alpha("#c20505ff", 0.1),
         icon: CancelRounded,
@@ -152,9 +152,10 @@ export default function DashboardOrders({ initialOrders = [] }) {
   return (
     <Box
       sx={{
-        p: 3,
-        width: "100vw",
+        p: { xs: 0, sm: 1, md: 3 },
+        width: "100%",
         maxWidth: "1175px",
+        boxSizing: "border-box",
         bgcolor: "#f8f9fa",
         minHeight: "100vh",
       }}
@@ -167,19 +168,18 @@ export default function DashboardOrders({ initialOrders = [] }) {
             fontWeight: 700,
             mb: 1,
             fontFamily: "Inter, sans-serif",
-            background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
+            color: "#30468b",
+            fontSize: { xs: "1.75rem", sm: "2.125rem" },
           }}
         >
-          Dashboard Orders
+          Pesanan masuk
         </Typography>
         <Typography
           variant="body2"
           color="text.secondary"
           sx={{ fontFamily: "Inter, sans-serif" }}
         >
-          Kelola dan pantau semua pesanan
+          Ubah status pesanan pelanggan dari sini.
         </Typography>
       </Box>
 
@@ -199,6 +199,9 @@ export default function DashboardOrders({ initialOrders = [] }) {
           onChange={(e, val) => setTabValue(val)}
           textColor="primary"
           indicatorColor="primary"
+          variant="scrollable"
+          scrollButtons="auto"
+          allowScrollButtonsMobile
           sx={{
             "& .MuiTab-root": {
               fontWeight: 600,
@@ -223,25 +226,25 @@ export default function DashboardOrders({ initialOrders = [] }) {
           <Tab
             icon={<Schedule sx={{ fontSize: 20, mb: 0.5 }} />}
             iconPosition="start"
-            label="Pending"
+            label="Menunggu"
             value="Pending"
           />
           <Tab
             icon={<FastfoodRounded sx={{ fontSize: 20, mb: 0.5 }} />}
             iconPosition="start"
-            label="Processing"
+            label="Diproses"
             value="Processing"
           />
           <Tab
             icon={<CheckCircle sx={{ fontSize: 20, mb: 0.5 }} />}
             iconPosition="start"
-            label="Completed"
+            label="Selesai"
             value="Completed"
           />
           <Tab
             icon={<CancelRounded sx={{ fontSize: 20, mb: 0.5 }} />}
             iconPosition="start"
-            label="Cancelled"
+            label="Dibatalkan"
             value="Cancelled"
           />
         </Tabs>
@@ -268,7 +271,7 @@ export default function DashboardOrders({ initialOrders = [] }) {
                 color="text.secondary"
                 sx={{ fontFamily: "Inter, sans-serif" }}
               >
-                Tidak ada order {tabValue.toLowerCase()}
+                Belum ada pesanan {({ Pending: "menunggu", Processing: "diproses", Completed: "selesai", Cancelled: "dibatalkan" })[tabValue] || ""}
               </Typography>
             </Paper>
           ) : (
@@ -293,12 +296,12 @@ export default function DashboardOrders({ initialOrders = [] }) {
                     },
                   }}
                 >
-                  <CardContent sx={{ p: 3 }}>
+                  <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
                     <Box
                       display="flex"
                       alignItems="center"
                       justifyContent="space-between"
-                      sx={{ cursor: "pointer" }}
+                      sx={{ cursor: "pointer", flexWrap: "wrap", rowGap: 2, columnGap: 2 }}
                       onClick={() => handleExpand(order.id)}
                     >
                       <Box
@@ -390,7 +393,8 @@ export default function DashboardOrders({ initialOrders = [] }) {
                         </Box>
                       </Box>
 
-                      <Stack direction="row" spacing={1.5} alignItems="center">
+                      <Stack direction="row" spacing={1.5} alignItems="center"
+                        sx={{ ml: { xs: 0, sm: "auto" }, width: { xs: "100%", sm: "auto" }, justifyContent: { xs: "space-between", sm: "flex-end" } }}>
                         <Box sx={{ textAlign: "right" }}>
                           <Typography
                             variant="caption"
@@ -403,6 +407,7 @@ export default function DashboardOrders({ initialOrders = [] }) {
                             variant="h6"
                             sx={{
                               fontWeight: 700,
+                              whiteSpace: "nowrap",
                               color: statusConfig.color,
                               fontFamily: "Inter, sans-serif",
                             }}
@@ -430,6 +435,7 @@ export default function DashboardOrders({ initialOrders = [] }) {
                         />
 
                         <IconButton
+                          aria-label={`Ubah status order #${order.id}`}
                           disabled={order.payment && (order.payment.status !== "paid" || order.status === "Completed")}
                           onClick={(e) => {
                             e.stopPropagation();
@@ -444,6 +450,8 @@ export default function DashboardOrders({ initialOrders = [] }) {
                         </IconButton>
 
                         <IconButton
+                          aria-label={expanded === order.id ? `Tutup detail order #${order.id}` : `Lihat detail order #${order.id}`}
+                          aria-expanded={expanded === order.id}
                           sx={{
                             bgcolor: alpha("#000", 0.04),
                             transition: "all 0.3s ease",

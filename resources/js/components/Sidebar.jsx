@@ -18,7 +18,6 @@ import {
 import MenuBookIcon from "@mui/icons-material/MenuBook";
 import BarChartIcon from "@mui/icons-material/BarChart";
 import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
-import SettingsIcon from "@mui/icons-material/Settings";
 import LogoutIcon from "@mui/icons-material/Logout";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
@@ -68,12 +67,6 @@ export default function Sidebar({ open, onClose, variant = "permanent" }) {
   ];
 
   const bottomMenuItems = [
-    {
-      key: "settings",
-      title: "Settings",
-      icon: <SettingsIcon />,
-      path: "/settings",
-    },
     {
       key: "logout",
       title: "Logout",
@@ -135,6 +128,7 @@ export default function Sidebar({ open, onClose, variant = "permanent" }) {
         )}
         {!isMobile && (
           <IconButton
+            aria-label={collapsed ? "Lebarkan sidebar" : "Ciutkan sidebar"}
             onClick={handleToggleCollapse}
             sx={{
               color: "white",

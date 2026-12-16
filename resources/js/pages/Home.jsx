@@ -8,16 +8,14 @@ import {
   Alert,
   IconButton,
 } from "@mui/material";
-import { router, usePage } from "@inertiajs/react";
+import { Head, router, usePage } from "@inertiajs/react";
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
-import InfiniteCarousel from "../components/Promo";
 import MenuCard from "../components/MenuCard";
-import CustomerReviews from "../components/Rating";
-import heroBg1 from "../assets/bgMenu1.svg";
-import heroBg2 from "../assets/bgMenu2.svg";
-import heroBg3 from "../assets/bgMenu3.svg";
-import heroBg4 from "../assets/bgMenu4.svg";
+import heroBg1 from "../assets/bgMenu1.webp";
+import heroBg2 from "../assets/bgMenu2.webp";
+import heroBg3 from "../assets/bgMenu3.webp";
+import heroBg4 from "../assets/bgMenu4.webp";
 import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
 import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 import api from "../services/api";
@@ -177,6 +175,7 @@ export default function CanteenHomepage({
 
   return (
     <ThemeProvider theme={theme}>
+      <Head title="Menu" />
       <CssBaseline />
       <Box
         sx={{
@@ -205,8 +204,8 @@ export default function CanteenHomepage({
             position: "relative",
             width: "100%",
             overflow: "hidden",
-            mt: 8,
-            height: "280px",
+            mt: { xs: 14, sm: 8 },
+            height: { xs: "18.5vw", md: "280px" },
           }}
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
@@ -224,7 +223,7 @@ export default function CanteenHomepage({
                 key={index}
                 sx={{
                   width: "100vw",
-                  height: "280px",
+                  height: { xs: "18.5vw", md: "280px" },
                   backgroundImage: `url(${bg})`,
                   backgroundSize: "cover",
                   backgroundPosition: "center",
@@ -235,6 +234,7 @@ export default function CanteenHomepage({
           </Box>
 
           <IconButton
+            aria-label="Banner sebelumnya"
             onClick={prevSlide}
             sx={{
               position: "absolute",
@@ -252,6 +252,7 @@ export default function CanteenHomepage({
           </IconButton>
 
           <IconButton
+            aria-label="Banner berikutnya"
             onClick={nextSlide}
             sx={{
               position: "absolute",
@@ -269,14 +270,12 @@ export default function CanteenHomepage({
           </IconButton>
         </Box>
 
-        <InfiniteCarousel />
         <MenuCard
           searchQuery={searchQuery}
           searchTrigger={searchTrigger}
           setCartCount={setCartCount}
           initialMenus={initialMenus}
         />
-        <CustomerReviews />
       </Box>
       <Snackbar
         open={notif.open}

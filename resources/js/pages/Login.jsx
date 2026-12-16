@@ -16,8 +16,9 @@ import {
   InputAdornment,
   IconButton,
 } from "@mui/material";
+import { ArrowBack } from "@mui/icons-material";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
-import { router, Link as InertiaLink } from "@inertiajs/react";
+import { Head, router, Link as InertiaLink } from "@inertiajs/react";
 import { UserContext } from "../components/UserContext";
 import { CheckCircle } from "lucide-react";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
@@ -84,10 +85,11 @@ export default function LoginPage() {
 
   return (
     <ThemeProvider theme={lightTheme}>
+      <Head title="Masuk" />
       <Box
         sx={{
           minHeight: "100vh",
-          width: "100vw",
+          width: "100%",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -104,6 +106,14 @@ export default function LoginPage() {
               borderRadius: 2,
             }}
           >
+            <Button
+              startIcon={<ArrowBack />}
+              onClick={() => router.visit("/")}
+              sx={{ mb: 2, ml: -1, textTransform: "none", fontWeight: 600, color: "#30468b" }}
+            >
+              Kembali ke beranda
+            </Button>
+
             {/* Logo */}
             <Box sx={{ mb: 3 }}>
               <Box
@@ -128,12 +138,12 @@ export default function LoginPage() {
                   variant="h6"
                   sx={{ color: "black", fontWeight: 600 }}
                 >
-                  Welcome to CanteenTC
+                  TCanteen
                 </Typography>
               </Box>
 
               <Typography variant="h4" sx={{ fontWeight: 600, color: "black" }}>
-                Sign in
+                Masuk
               </Typography>
             </Box>
 
@@ -146,12 +156,15 @@ export default function LoginPage() {
               )}
 
               <Box sx={{ mb: 2 }}>
-                <Typography variant="body2" sx={{ mb: 1, color: "black" }}>
+                <Typography component="label" htmlFor="email" variant="body2" sx={{ mb: 1, color: "black", display: "block" }}>
                   Email
                 </Typography>
                 <TextField
                   fullWidth
-                  placeholder="your@email.com"
+                  id="email"
+                  autoComplete="email"
+                  type="email"
+                  placeholder="nama@email.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -174,13 +187,14 @@ export default function LoginPage() {
               </Box>
 
               <Box sx={{ mb: 2 }}>
-                <Typography variant="body2" sx={{ mb: 1, color: "black" }}>
-                  Password
+                <Typography component="label" htmlFor="password" variant="body2" sx={{ mb: 1, color: "black", display: "block" }}>
+                  Kata sandi
                 </Typography>
                 <TextField
                   fullWidth
+                  id="password"
+                  autoComplete="current-password"
                   type={showPassword ? "text" : "password"}
-                  placeholder="••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
@@ -225,7 +239,7 @@ export default function LoginPage() {
                 }
                 label={
                   <Typography variant="body2" sx={{ color: "black" }}>
-                    Remember me
+                    Ingat saya
                   </Typography>
                 }
                 sx={{ mb: 3 }}
@@ -246,24 +260,8 @@ export default function LoginPage() {
                   },
                 }}
               >
-                Sign in
+                Masuk
               </Button>
-
-              <Box sx={{ textAlign: "center", mb: 2 }}>
-                <Link
-                  href="#"
-                  underline="hover"
-                  sx={{
-                    color: "grey.600",
-                    fontSize: "0.875rem",
-                    "&:hover": {
-                      color: "black",
-                    },
-                  }}
-                >
-                  Forgot your password?
-                </Link>
-              </Box>
 
               <Box
                 sx={{
@@ -275,7 +273,7 @@ export default function LoginPage() {
                 }}
               >
                 <Typography variant="body2" sx={{ color: "black" }}>
-                  Don't have an account?{" "}
+                  Belum punya akun?{" "}
                   <Link
                     component={InertiaLink}
                     href="/register"
@@ -285,7 +283,7 @@ export default function LoginPage() {
                       fontWeight: 500,
                     }}
                   >
-                    Sign up
+                    Daftar
                   </Link>
                 </Typography>
               </Box>
@@ -319,7 +317,7 @@ export default function LoginPage() {
                 variant="body1"
                 sx={{ color: "black", fontWeight: 500 }}
               >
-                Signing in...
+                Sedang masuk…
               </Typography>
             </Box>
           </DialogContent>
@@ -367,13 +365,13 @@ export default function LoginPage() {
                   fontFamily: "Inter, sans-serif",
                 }}
               >
-                Login Successful!
+                Berhasil masuk
               </Typography>
               <Typography
                 variant="body2"
                 sx={{ color: "grey.600", textAlign: "center" }}
               >
-                Redirecting to dashboard...
+                Membuka halaman…
               </Typography>
             </Box>
           </DialogContent>

@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { createInertiaApp } from "@inertiajs/react";
 import { UserProvider } from "./components/UserContext";
 
-const appName = import.meta.env.VITE_APP_NAME || "CanteenTC";
+const appName = "TCanteen";
 
 createInertiaApp({
   title: (title) => (title ? `${title} - ${appName}` : appName),

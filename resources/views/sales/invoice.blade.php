@@ -1,5 +1,8 @@
 @extends('sales.layout')
 @section('title', $payment->invoiceNumber())
+@php($isAdmin = auth()->user()?->role === 'admin')
+@section('back_href', $isAdmin ? '/dashboard/sales' : '/order')
+@section('back_label', $isAdmin ? 'Kembali ke Penjualan' : 'Kembali ke Pesanan saya')
 @section('content')
     <h1>Invoice penjualan</h1>
     <p><strong>{{ $payment->invoiceNumber() }}</strong> · Lunas</p>

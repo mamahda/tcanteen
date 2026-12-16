@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Box, IconButton, useTheme, useMediaQuery } from "@mui/material";
+import { Box, IconButton, Typography, useTheme, useMediaQuery } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
 import Sidebar from "../components/Sidebar";
 
@@ -32,19 +32,28 @@ export default function MainLayout({ children }) {
         }}
       >
         {isMobile && (
-          <IconButton
-            onClick={handleSidebarToggle}
+          <Box
             sx={{
-              position: "fixed",
-              top: 16,
-              left: 16,
-              zIndex: 1300,
-              backgroundColor: "white",
-              boxShadow: 2,
+              position: "sticky",
+              top: 0,
+              zIndex: 1100,
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
+              mx: { xs: -2, sm: -3 },
+              mt: { xs: -2, sm: -3 },
+              mb: 2,
+              px: 1,
+              py: 1,
+              bgcolor: "white",
+              borderBottom: "1px solid rgba(0,0,0,0.08)",
             }}
           >
-            <MenuIcon />
-          </IconButton>
+            <IconButton aria-label="Buka menu admin" onClick={handleSidebarToggle}>
+              <MenuIcon />
+            </IconButton>
+            <Typography sx={{ fontWeight: 700, color: "#30468b" }}>TCanteen Admin</Typography>
+          </Box>
         )}
 
         {children}

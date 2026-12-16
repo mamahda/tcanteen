@@ -1,5 +1,7 @@
 @extends('sales.layout')
 @section('title', 'Laporan penjualan')
+@section('back_href', '/dashboard/sales')
+@section('back_label', 'Kembali ke Penjualan')
 @section('content')
     <h1>Laporan penjualan</h1>
     <p>{{ $report->from->format('d/m/Y') }} – {{ $report->to->format('d/m/Y') }} · Waktu pembayaran (WIB)</p>
