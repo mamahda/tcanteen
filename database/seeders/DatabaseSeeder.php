@@ -87,5 +87,7 @@ class DatabaseSeeder extends Seeder
 				'type' => 'Beverage',
 			]);
 		}
+
+		$this->call(MenuImageSeeder::class);
 	}
 }
