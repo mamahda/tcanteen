@@ -56,7 +56,8 @@ class CartController
 
     try {
       $cartData = DB::transaction(function () use ($cart, $menuId, $quantity) {
-        $menu = Menu::find($menuId);
+        $cart = Cart::lockForUpdate()->findOrFail($cart->id);
+        $menu = Menu::findOrFail($menuId);
 
         if ($quantity > 0) {
           /** Blok logika untuk menambah atau memperbarui item. */

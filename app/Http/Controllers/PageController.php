@@ -58,7 +58,7 @@ class PageController
             return redirect()->route('dashboard.menu');
         }
 
-        $orders = $user->orders()->with('menus')->latest()->get();
+        $orders = $user->orders()->with(['menus', 'payment'])->latest()->get();
         $cartCount = $user->cart ? (int) $user->cart->menus()->sum('menu_cart.quantity') : 0;
 
         return Inertia::render('Order', [
@@ -77,7 +77,7 @@ class PageController
     public function orderAdmin()
     {
         return Inertia::render('OrderAdmin', [
-            'initialOrders' => Order::with(['user', 'menus'])->latest()->get(),
+            'initialOrders' => Order::with(['user', 'menus', 'payment'])->latest()->get(),
         ]);
     }
 }

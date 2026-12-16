@@ -31,6 +31,7 @@ import {
   CancelRounded,
 } from "@mui/icons-material";
 import api from "../services/api";
+import OrderPayment from "./OrderPayment";
 
 export default function DashboardOrders({ initialOrders = [] }) {
   const [orders, setOrders] = useState(initialOrders);
@@ -41,9 +42,10 @@ export default function DashboardOrders({ initialOrders = [] }) {
 
   const updateStatus = async (order_id, order_status) => {
     try {
-      await api.patch(`/admin/orders/${order_id}`, {
+      const { data } = await api.patch(`/admin/orders/${order_id}`, {
         status: order_status,
       });
+      setOrders((prev) => prev.map((o) => o.id === order_id ? { ...o, status: data.data.status } : o));
     } catch (err) {
       alert(err.response?.data?.message || "Gagal mengupdate status pesanan");
     }
@@ -80,9 +82,6 @@ export default function DashboardOrders({ initialOrders = [] }) {
   const handleStatusChange = (newStatus) => {
     if (!selectedOrder) return;
     const orderId = selectedOrder.id;
-    setOrders((prev) =>
-      prev.map((o) => (o.id === orderId ? { ...o, status: newStatus } : o))
-    );
     handleStatusMenuClose();
     updateStatus(orderId, newStatus);
   };
@@ -431,6 +430,7 @@ export default function DashboardOrders({ initialOrders = [] }) {
                         />
 
                         <IconButton
+                          disabled={order.payment && (order.payment.status !== "paid" || order.status === "Completed")}
                           onClick={(e) => {
                             e.stopPropagation();
                             handleStatusMenuOpen(e, order);
@@ -463,6 +463,11 @@ export default function DashboardOrders({ initialOrders = [] }) {
                       </Stack>
                     </Box>
 
+                    <OrderPayment order={order} onRefresh={(payment) =>
+                      setOrders((prev) => prev.map((row) => row.id === order.id
+                        ? { ...row, payment, status: ["expired", "cancelled"].includes(payment.status) ? "Cancelled" : row.status }
+                        : row))}
+                    />
                     <Collapse in={expanded === order.id} timeout="auto">
                       <Divider sx={{ my: 2.5 }} />
 
@@ -573,6 +578,7 @@ export default function DashboardOrders({ initialOrders = [] }) {
         }}
       >
         <MenuItem
+          disabled={Boolean(selectedOrder?.payment)}
           onClick={() => handleStatusChange("Pending")}
           sx={{
             fontFamily: "Inter, sans-serif",
@@ -583,6 +589,7 @@ export default function DashboardOrders({ initialOrders = [] }) {
           Pending
         </MenuItem>
         <MenuItem
+          disabled={Boolean(selectedOrder?.payment) && selectedOrder.status !== "Pending"}
           onClick={() => handleStatusChange("Processing")}
           sx={{
             fontFamily: "Inter, sans-serif",
@@ -593,6 +600,7 @@ export default function DashboardOrders({ initialOrders = [] }) {
           Processing
         </MenuItem>
         <MenuItem
+          disabled={Boolean(selectedOrder?.payment) && selectedOrder.status !== "Processing"}
           onClick={() => handleStatusChange("Completed")}
           sx={{
             fontFamily: "Inter, sans-serif",
@@ -603,6 +611,7 @@ export default function DashboardOrders({ initialOrders = [] }) {
           Completed
         </MenuItem>
         <MenuItem
+          disabled={Boolean(selectedOrder?.payment)}
           onClick={() => handleStatusChange("Cancelled")}
           sx={{
             fontFamily: "Inter, sans-serif",

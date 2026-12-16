@@ -12,18 +12,18 @@ import {
   CardMedia,
   CardContent,
   CircularProgress,
+  Alert,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import api from "../services/api";
-import { CheckCircle } from "lucide-react";
-import { router, usePage } from "@inertiajs/react";
+import { usePage } from "@inertiajs/react";
 
 export default function CartPopup({ open, onClose, setCartCount }) {
   const { auth } = usePage().props;
   const [loading, setLoading] = useState(false);
   const [ordering, setOrdering] = useState(false);
   const [menuItems, setMenuItems] = useState([]);
-  const [success, setSuccess] = useState(false);
+  const [error, setError] = useState("");
 
   const syncCartCount = (items) => {
     if (!setCartCount) return;
@@ -52,6 +52,7 @@ export default function CartPopup({ open, onClose, setCartCount }) {
       }
     };
 
+    setError("");
     fetchCart();
   }, [open, auth?.user]);
 
@@ -113,22 +114,17 @@ export default function CartPopup({ open, onClose, setCartCount }) {
   };
 
   const createOrder = async () => {
+    if (ordering) return;
     setOrdering(true);
+    setError("");
     try {
-      await api.post("/orders", {});
-      setOrdering(false);
-      setSuccess(true);
+      const { data } = await api.post("/orders");
       setMenuItems([]);
       if (setCartCount) setCartCount(0);
-
-      setTimeout(() => {
-        setSuccess(false);
-        onClose();
-        router.reload();
-      }, 2000);
-    } catch (error) {
+      window.location.assign(data.data.payment.checkout_url);
+    } catch (err) {
+      setError(err.response?.data?.message || "Checkout belum berhasil. Periksa riwayat pesanan sebelum mencoba lagi.");
       setOrdering(false);
-      console.error(error.response?.data || error.message);
     }
   };
 
@@ -177,6 +173,7 @@ export default function CartPopup({ open, onClose, setCartCount }) {
           mt: 2,
         }}
       >
+        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
         {loading ? (
           <Typography>Loading cart...</Typography>
         ) : menuItems.length === 0 ? (
@@ -279,9 +276,10 @@ export default function CartPopup({ open, onClose, setCartCount }) {
               sx={{
                 background: "linear-gradient(45deg, #050163ff, #2c96c1ff)",
               }}
+              disabled={ordering}
               onClick={createOrder}
             >
-              Order Now
+              Bayar Rp {menuItems.reduce((total, item) => total + Number(item.pivot.subtotal_price), 0).toLocaleString("id-ID")} dengan Xendit
             </Button>
           </Box>
         )}
@@ -313,59 +311,12 @@ export default function CartPopup({ open, onClose, setCartCount }) {
               variant="body1"
               sx={{ color: "black", fontWeight: 500 }}
             >
-              Ordering...
+              Menyiapkan pembayaran…
             </Typography>
           </Box>
         </DialogContent>
       </Dialog>
 
-      {/* Success Dialog */}
-      <Dialog
-        open={success}
-        PaperProps={{
-          sx: {
-            bgcolor: "white",
-            borderRadius: 2,
-            p: 3,
-            minWidth: 300,
-          },
-        }}
-      >
-        <DialogContent>
-          <Box
-            sx={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              gap: 2,
-            }}
-          >
-            <Box
-              sx={{
-                width: 60,
-                height: 60,
-                borderRadius: "50%",
-                bgcolor: "#4caf50",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <CheckCircle size={36} color="white" />
-            </Box>
-            <Typography
-              variant="h6"
-              sx={{
-                color: "black",
-                fontWeight: 600,
-                fontFamily: "Inter, sans-serif",
-              }}
-            >
-              Order Successful!
-            </Typography>
-          </Box>
-        </DialogContent>
-      </Dialog>
     </Dialog>
   );
 }

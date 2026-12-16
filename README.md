@@ -1,7 +1,21 @@
 # Canteen Backend API
 
-Backend API untuk sistem manajemen kantin menggunakan Laravel 12 dengan autentikasi Laravel Sanctum. <br> 
+Aplikasi kantin berbasis Laravel, Inertia, dan React dengan autentikasi Laravel Sanctum. <br>
 postman documentation: [here](https://documenter.getpostman.com/view/49258155/2sB3QNo89C#7a02e426-84b7-43ea-aefc-b78610a6f459)
+
+## Pembayaran Xendit dan laporan penjualan
+
+Checkout menggunakan Xendit Payment Sessions dalam mode `PAYMENT_LINK` dengan mata uang IDR. Laravel membaca `XENDIT_SECRET_KEY` dari `.env`. Gunakan development key untuk pengujian. [Dokumentasi Payment Sessions](https://docs.xendit.co/apidocs/create-session)
+
+1. Pasang dependensi sesuai lockfile dengan `composer install` dan `npm ci`. Aktifkan ekstensi PHP `fileinfo` serta driver PDO untuk database yang digunakan. Untuk instalasi baru dengan `APP_KEY` kosong, jalankan `php artisan key:generate`.
+2. Jalankan `php artisan migrate` dan `npm run build`. Untuk database lokal baru, `php artisan db:seed` mengisi menu kantin dan akun admin bawaan.
+3. Atur `APP_URL` ke alamat HTTPS aplikasi agar pelanggan bisa kembali dari Xendit ke riwayat pesanan. Jalankan `php artisan config:clear` setelah mengubah konfigurasi.
+4. Pada dashboard Xendit di mode yang sesuai dengan API key, arahkan **Payment Session – Completed** dan **Payment Session – Expired** ke `https://domain-aplikasi/api/payments/xendit/webhook`. Masukkan verification token dari dashboard ke `XENDIT_WEBHOOK_TOKEN` di `.env`. [Pengaturan webhook Xendit](https://docs.xendit.co/docs/payments-integration-setup)
+5. Jalankan penjadwal Laravel (`php artisan schedule:work` untuk lokal, atau `php artisan schedule:run` setiap menit di server). Setiap lima menit, aplikasi memeriksa sesi tertunda yang lewat waktu melalui API Xendit. Pemeriksaan satu kali tersedia melalui `php artisan payments:reconcile`.
+
+Pelanggan dapat melanjutkan pembayaran atau memilih **Cek pembayaran** di `/order`, termasuk saat menguji di localhost. Setelah lunas, tombol **Lihat invoice** membuka rincian yang dapat dicetak atau disimpan sebagai PDF melalui browser. Stok dipesan saat checkout dan dikembalikan jika Xendit mengonfirmasi sesi berakhir.
+
+Admin dapat membuka **Penjualan** di `/dashboard/sales`, memilih periode berdasarkan waktu pembayaran WIB, lalu mencetak seluruh transaksi dalam periode tersebut. Omzet adalah jumlah bruto pembayaran Xendit yang telah lunas sebelum biaya gateway. Pesanan lama tanpa bukti pembayaran tetap tersedia di riwayat pesanan. Pengembalian dana berada di luar alur checkout ini.
 
 ## 📋 Deskripsi Project
 
@@ -14,9 +28,9 @@ Aplikasi backend untuk sistem kantin yang menyediakan fitur:
 
 ## 🛠️ Tech Stack
 
-- **Laravel**: 12.33
-- **PHP**: ^8.2
-- **Database**: MySQL
+- **Laravel**: 13
+- **PHP**: ^8.3 (gunakan PHP 8.4 untuk dependensi di lockfile)
+- **Database**: SQLite atau MySQL
 - **Authentication**: Laravel Sanctum
 - **API**: RESTful API
 
@@ -24,7 +38,7 @@ Aplikasi backend untuk sistem kantin yang menyediakan fitur:
 
 Pastikan sistem Anda sudah terinstall:
 
-- PHP >= 8.2
+- PHP 8.4 dengan ekstensi sesuai lockfile
 - Composer
 - MySQL
 - Git

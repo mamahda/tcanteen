@@ -20,7 +20,10 @@ class Order extends Model
     'total_price',
   ];
 
-  // --- RELASI ---
+  public function payment()
+  {
+    return $this->hasOne(Payment::class);
+  }
 
   /**
    * Relasi one-to-many (inverse): Setiap order dimiliki oleh satu user.

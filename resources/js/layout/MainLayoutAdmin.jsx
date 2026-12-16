@@ -24,6 +24,7 @@ export default function MainLayout({ children }) {
         component="main"
         sx={{
           flexGrow: 1,
+          minWidth: 0,
           backgroundColor: "#f9f9f9",
           minHeight: "100vh",
           p: { xs: 2, sm: 3, md: 4 },
