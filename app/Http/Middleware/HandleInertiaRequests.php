@@ -33,6 +33,7 @@ class HandleInertiaRequests extends Middleware
 
         return [
             ...parent::share($request),
+            'paymentSandbox' => str_starts_with((string) config('services.xendit.secret_key'), 'xnd_development_'),
             'auth' => [
                 'user' => $user ? [
                     'id' => $user->id,

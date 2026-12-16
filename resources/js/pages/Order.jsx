@@ -35,6 +35,7 @@ import {
   HighlightOff,
 } from "@mui/icons-material";
 import api from "../services/api";
+import OrderPayment from "../components/OrderPayment";
 import Navbar from "../components/Navbar";
 import { router, usePage } from "@inertiajs/react";
 
@@ -113,12 +114,33 @@ export default function DashboardOrders({
   };
 
   useEffect(() => {
+    let fetching = false;
+    let lastFetch = 0;
+    let paymentIndex = 0;
+    let active = true;
     const fetchOrders = async () => {
+      if (!active || fetching || document.hidden || Date.now() - lastFetch < 5000) return;
+      fetching = true;
+      lastFetch = Date.now();
       try {
         const res = await api.get("/orders");
 
         if (Array.isArray(res.data.data)) {
           const newOrders = res.data.data;
+          const pendingOrders = newOrders.filter((order) => order.payment?.status === "pending");
+          if (pendingOrders.length) {
+            const order = pendingOrders[paymentIndex++ % pendingOrders.length];
+            try {
+              const { data } = await api.post(`/orders/${order.id}/payment/refresh`);
+              order.payment = data.data;
+              if (["expired", "cancelled"].includes(data.data.status)) {
+                order.status = "Cancelled";
+              }
+            } catch (error) {
+              console.warn("Status Xendit akan diperiksa lagi pada pembaruan berikutnya.", error);
+            }
+          }
+          if (!active) return;
 
           newOrders.forEach((order) => {
             const oldStatus = prevStatusesRef.current[order.id];
@@ -140,12 +162,21 @@ export default function DashboardOrders({
         }
       } catch (err) {
         console.error("Gagal fetch orders:", err);
+      } finally {
+        fetching = false;
       }
     };
 
     fetchOrders();
     const interval = setInterval(fetchOrders, 10000);
-    return () => clearInterval(interval);
+    window.addEventListener("focus", fetchOrders);
+    document.addEventListener("visibilitychange", fetchOrders);
+    return () => {
+      active = false;
+      clearInterval(interval);
+      window.removeEventListener("focus", fetchOrders);
+      document.removeEventListener("visibilitychange", fetchOrders);
+    };
   }, []);
 
   const handleExpand = (id) => {
@@ -172,7 +203,7 @@ export default function DashboardOrders({
 
       setOrders((prev) =>
         prev.map((o) =>
-          o.id === selectedOrder.id ? { ...o, status: updatedStatus } : o
+          o.id === selectedOrder.id ? { ...o, ...res.data.data, status: updatedStatus } : o
         )
       );
 
@@ -542,6 +573,7 @@ export default function DashboardOrders({
                           />
 
                           <IconButton
+                            disabled={(order.payment && order.payment.status !== "pending") || order.status !== "Pending"}
                             onClick={(e) => {
                               e.stopPropagation();
                               handleStatusMenuOpen(e, order);
@@ -574,6 +606,11 @@ export default function DashboardOrders({
                         </Stack>
                       </Box>
 
+                      <OrderPayment order={order} customer onRefresh={(payment) =>
+                        setOrders((prev) => prev.map((row) => row.id === order.id
+                          ? { ...row, payment, status: ["expired", "cancelled"].includes(payment.status) ? "Cancelled" : row.status }
+                          : row))}
+                      />
                       <Collapse in={expanded === order.id} timeout="auto">
                         <Divider sx={{ my: 2.5 }} />
 

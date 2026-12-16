@@ -2,13 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Menu;
 use App\Models\Order;
-use App\Models\User;
+use App\Services\Payments\Checkout;
+use App\Services\Payments\PaymentStatus;
+use App\Services\Payments\XenditGateway;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 
 class OrderUserController
 {
@@ -26,7 +25,7 @@ class OrderUserController
 		 * juga ikut diambil dalam satu query yang efisien.
 		 * latest() untuk mengurutkan dari yang paling baru.
 		 */
-		$orders = $user->orders()->with('menus')->latest()->get();
+		$orders = $user->orders()->with(['menus', 'payment'])->latest()->get();
 
 		return response()->json([
 			'success' => true,
@@ -39,81 +38,31 @@ class OrderUserController
 	 * FITUR CREATE
 	 * Membuat pesanan baru berdasarkan isi keranjang user yang sedang login.
 	 */
-	public function createOrder(Request $request)
+	public function createOrder(Request $request, Checkout $checkout)
 	{
-		$user = Auth::user();
-		$cart = ($user->cart ?? $user->cart()->create(['total_price' => 0]))->load('menus');
+		$order = $checkout->create($request->user());
 
-		if ($cart->menus->isEmpty()) {
-			return response()->json([
-				'success' => false,
-				'message' => 'Cart is empty. Cannot create order.',
-			], 400);
-		}
-
-		try {
-			$order = DB::transaction(function () use ($user, $cart) {
-				/** Validasi stok untuk SEMUA item terlebih dahulu */
-				foreach ($cart->menus as $menu) {
-					if ($menu->stock < $menu->pivot->quantity) {
-						throw new \Exception("Stock for menu '{$menu->name}' is not sufficient.");
-					}
-				}
-
-				/** Buat pesanan baru dengan total harga dari keranjang */
-				$order = $user->orders()->create([
-					'status' => 'Pending',
-					'total_price' => $cart->total_price,
-				]);
-
-				/** Siapkan data item untuk disinkronkan ke order_menus */
-				$itemsToSync = [];
-				foreach ($cart->menus as $menu) {
-					$itemsToSync[$menu->id] = [
-						'quantity' => $menu->pivot->quantity,
-						'unit_price' => $menu->pivot->unit_price,
-						'subtotal_price' => $menu->pivot->subtotal_price,
-					];
-
-					/** Kurangi stok menu */
-					$menu->decrement('stock', $menu->pivot->quantity);
-				}
-
-				/** Tambahkan semua item ke pesanan dalam satu query */
-				$order->menus()->sync($itemsToSync);
-
-				/** Kosongkan keranjang */
-				$cart->menus()->detach();
-				$cart->update(['total_price' => 0]);
-
-				return $order;
-			});
-
-			/** muat relasi agar response berisi detail item */
-			$order->load('menus');
-
-			return response()->json([
-				'success' => true,
-				'message' => 'Order created successfully',
-				'data' => $order
-			], 201);
-		} catch (\Exception $e) {
-			return response()->json([
-				'success' => false,
-				'message' => 'Failed to create order: ' . $e->getMessage(),
-			], 400);
-		}
+		return response()->json(['success' => true, 'data' => $order], 201);
 	}
 
 	/**
 	 * FITUR UPDATE
 	 * Memungkinkan user untuk meminta pembatalan order.
 	 */
-	public function requestCancellation(Order $order) 
+	public function requestCancellation(Order $order, XenditGateway $gateway, PaymentStatus $payments)
 	{
 		/** Pengecekan Keamanan (Authorization) */
 		if (Auth::id() !== $order->user_id) {
 			return response()->json(['success' => false, 'message' => 'You do not own this order.'], 403);
+		}
+
+		if ($payment = $order->payment) {
+			if ($payment->status === 'pending') {
+				$payment = $payments->apply($payment, $gateway->cancelSession($payment));
+			}
+			abort_unless(in_array($payment->status, ['expired', 'cancelled'], true), 422,
+				'Pesanan belum dapat dibatalkan. Periksa status pembayaran.');
+			return response()->json(['success' => true, 'data' => $order->refresh()]);
 		}
 
 		/** Cek status */
@@ -134,4 +83,4 @@ class OrderUserController
 			'data' => $order
 		], 200);
 	}
-};
+}

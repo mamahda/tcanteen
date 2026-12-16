@@ -13,7 +13,7 @@ class OrderAdminController
    */
   public function showAllOrders()
   {
-    $orders = Order::with(['user', 'menus'])->latest()->get();
+    $orders = Order::with(['user', 'menus', 'payment'])->latest()->get();
 
     return response()->json([
       'success' => true,
@@ -44,6 +44,16 @@ class OrderAdminController
 
     $newStatus = $validatedData['status'];
     $currentStatus = $order->status;
+    $payment = $order->payment;
+    if ($payment) {
+      abort_unless($payment->status === 'paid', 422, 'Pesanan hanya dapat diproses setelah lunas.');
+      $next = ['Pending' => 'Processing', 'Processing' => 'Completed'];
+      abort_unless(($next[$currentStatus] ?? null) === $newStatus, 422, 'Perubahan status pesanan tidak tersedia.');
+      $changed = Order::whereKey($order->id)->where('status', $currentStatus)->update(['status' => $newStatus]);
+      abort_unless($changed, 409, 'Status pesanan telah berubah. Muat ulang halaman.');
+
+      return response()->json(['success' => true, 'data' => $order->refresh()]);
+    }
 
     /** Logika untuk Menangani Permintaan Pembatalan (Request Cancellation) */
     if ($currentStatus === 'Request Cancellation') {

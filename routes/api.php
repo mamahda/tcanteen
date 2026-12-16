@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\CartController;
@@ -20,6 +21,7 @@ use Illuminate\Support\Facades\Route;
  * Rute Publik (Tidak Perlu Otentikasi)
  * Untuk Authentikasi login dan register user
  */
+Route::post('/payments/xendit/webhook', [PaymentController::class, 'webhook']);
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
@@ -32,6 +34,8 @@ Route::get('/menus', [MenuController::class, 'showAllMenu']);
  * Rute Terproteksi (Membutuhkan Otentikasi Sanctum)
  */
 Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/orders/{order}/payment/refresh', [PaymentController::class, 'refresh'])->middleware('throttle:12,1');
+    Route::post('/orders/{order}/payment/simulate', [PaymentController::class, 'simulate'])->middleware('throttle:6,1');
 	/**
 	 * Rute ini hanya bisa diakses oleh user dengan role 'admin'.
 	 */

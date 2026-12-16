@@ -16,6 +16,7 @@ import {
   Collapse,
 } from "@mui/material";
 import MenuBookIcon from "@mui/icons-material/MenuBook";
+import BarChartIcon from "@mui/icons-material/BarChart";
 import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
 import SettingsIcon from "@mui/icons-material/Settings";
 import LogoutIcon from "@mui/icons-material/Logout";
@@ -51,6 +52,7 @@ export default function Sidebar({ open, onClose, variant = "permanent" }) {
   };
 
   const menuItems = [
+    { key: "sales", title: "Penjualan", icon: <BarChartIcon />, path: "/dashboard/sales" },
     {
       key: "menu",
       title: "Menu",
