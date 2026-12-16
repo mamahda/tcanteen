@@ -1,5 +1,5 @@
 import React from "react";
-import { router } from "@inertiajs/react";
+import { Head, router } from "@inertiajs/react";
 import {
   Box,
   Button,
@@ -24,6 +24,7 @@ export default function NotFoundPage() {
         p: 3,
       }}
     >
+      <Head title="Halaman tidak ditemukan" />
       <Container maxWidth="md">
         <Paper
           elevation={3}

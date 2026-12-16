@@ -5,10 +5,8 @@ import {
   Box,
   Typography,
   IconButton,
-  Divider,
   Chip,
   Paper,
-  TextField,
   Button,
   CardMedia,
   Snackbar,
@@ -16,11 +14,10 @@ import {
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import RemoveIcon from "@mui/icons-material/Remove";
-import FavoriteIcon from "@mui/icons-material/Favorite";
-import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
 import CloseIcon from "@mui/icons-material/Close";
 import api from "../services/api";
+import { router, usePage } from "@inertiajs/react";
 
 export default function OrderDetailDialog({
   open,
@@ -29,10 +26,10 @@ export default function OrderDetailDialog({
   setCartCount,
   cartItems,
   setCartItems,
+  onAdded,
 }) {
+  const { auth } = usePage().props;
   const [quantity, setQuantity] = useState(1);
-  const [notes, setNotes] = useState("");
-  const [isFavorite, setIsFavorite] = useState(false);
   const [errorNotif, setErrorNotif] = useState({
     open: false,
     message: "",
@@ -40,7 +37,6 @@ export default function OrderDetailDialog({
 
   useEffect(() => {
     setQuantity(1);
-    setNotes("");
   }, [item?.id, open]);
 
   const handleIncrement = () => setQuantity((q) => q + 1);
@@ -50,6 +46,10 @@ export default function OrderDetailDialog({
   const totalPrice = item.price * quantity;
 
   const handleAddToCart = async (item_id) => {
+    if (!auth?.user) {
+      router.visit("/login");
+      return;
+    }
     try {
       const currentQuantity = cartItems[item_id] || 0;
       const newQuantity = currentQuantity + quantity;
@@ -76,11 +76,12 @@ export default function OrderDetailDialog({
           setCartCount((prev) => prev + quantity);
         }
       }
+      onAdded?.(`${item.name} masuk keranjang (${newQuantity}x)`);
       onClose();
     } catch (err) {
       setErrorNotif({
         open: true,
-        message: `${err.response?.data?.message || err.message}`,
+        message: err.response?.data?.message || "Gagal menambahkan ke keranjang. Coba lagi.",
       });
       console.error("Error adding to cart:", err.response?.data || err);
     }
@@ -140,22 +141,6 @@ export default function OrderDetailDialog({
             >
               <CloseIcon />
             </IconButton>
-            <IconButton
-              onClick={() => setIsFavorite(!isFavorite)}
-              sx={{
-                position: "absolute",
-                top: 12,
-                right: 12,
-                backgroundColor: "white",
-                "&:hover": { backgroundColor: "grey.100" },
-              }}
-            >
-              {isFavorite ? (
-                <FavoriteIcon sx={{ color: "red" }} />
-              ) : (
-                <FavoriteBorderIcon />
-              )}
-            </IconButton>
           </Box>
 
           {/* RIGHT SECTION – DETAILS */}
@@ -178,22 +163,12 @@ export default function OrderDetailDialog({
               <Box
                 sx={{ display: "flex", alignItems: "center", gap: 1, mt: 1 }}
               >
-                <Typography
-                  variant="body2"
-                  sx={{ color: "warning.main", fontWeight: 600 }}
-                >
-                  ⭐ 4.5/5.0
-                </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  ({item.reviews || 0} reviews)
-                </Typography>
-                <Divider orientation="vertical" flexItem />
-                <Typography variant="body2" color="text.secondary">
-                  🕐 10-15 Minutes
+                  🕐 Siap ±10–15 menit
                 </Typography>
               </Box>
               <Chip
-                label="available"
+                label="Tersedia"
                 color="success"
                 size="small"
                 sx={{ mt: 1, fontWeight: 600 }}
@@ -207,17 +182,19 @@ export default function OrderDetailDialog({
               {formatPrice(item.price)}
             </Typography>
 
-            <Typography
-              variant="body1"
-              color="text.secondary"
-              sx={{ mb: 3, lineHeight: 1.6 }}
-            >
-              {item.description}
-            </Typography>
+            {item.description && item.description !== "No Description" && (
+              <Typography
+                variant="body1"
+                color="text.secondary"
+                sx={{ mb: 3, lineHeight: 1.6 }}
+              >
+                {item.description}
+              </Typography>
+            )}
 
             {/* QUANTITY */}
             <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 1 }}>
-              Quantity
+              Jumlah
             </Typography>
             <Paper
               variant="outlined"
@@ -239,25 +216,6 @@ export default function OrderDetailDialog({
                 <AddIcon />
               </IconButton>
             </Paper>
-
-            {/* NOTES */}
-            <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 1 }}>
-              Special Notes (Optional)
-            </Typography>
-            <TextField
-              fullWidth
-              multiline
-              rows={2}
-              placeholder="Add any special requests..."
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              variant="outlined"
-              sx={{
-                "& .MuiOutlinedInput-root": {
-                  backgroundColor: "grey.50",
-                },
-              }}
-            />
 
             {/* TOTAL */}
             <Box
@@ -287,7 +245,7 @@ export default function OrderDetailDialog({
               sx={{ mt: 3, py: 1.2, fontWeight: 600, fontSize: "1rem" }}
               onClick={() => handleAddToCart(item.id)}
             >
-              Add to Cart
+              Tambah ke keranjang
             </Button>
           </Box>
         </Box>

@@ -46,7 +46,7 @@ export default function CartPopup({ open, onClose, setCartCount }) {
         setMenuItems(items);
         syncCartCount(items);
       } catch (err) {
-        console.error("Error fetching cart:", err.response?.data || err);
+        setError(err.response?.data?.message || "Keranjang gagal dimuat. Tutup lalu buka lagi.");
       } finally {
         setLoading(false);
       }
@@ -57,6 +57,7 @@ export default function CartPopup({ open, onClose, setCartCount }) {
   }, [open, auth?.user]);
 
   const handleUpdateCart = async (item_id, newQuantity) => {
+    setError("");
     try {
       const res = await api.patch("/carts", {
         menu_id: item_id,
@@ -86,11 +87,12 @@ export default function CartPopup({ open, onClose, setCartCount }) {
         });
       }
     } catch (err) {
-      console.error("Error updating cart:", err.response?.data || err);
+      setError(err.response?.data?.message || "Jumlah gagal diubah. Coba lagi.");
     }
   };
 
   const handleDeleteCart = async (item_id, newQuantity = 0) => {
+    setError("");
     try {
       const res = await api.patch("/carts", {
         menu_id: item_id,
@@ -109,7 +111,7 @@ export default function CartPopup({ open, onClose, setCartCount }) {
         });
       }
     } catch (err) {
-      console.error("Error deleting from cart:", err.response?.data || err);
+      setError(err.response?.data?.message || "Item gagal dihapus. Coba lagi.");
     }
   };
 
@@ -151,9 +153,9 @@ export default function CartPopup({ open, onClose, setCartCount }) {
         }}
       >
         <Typography variant="h5" fontWeight={700}>
-          Your Cart
+          Keranjang
         </Typography>
-        <IconButton onClick={onClose} sx={{ color: "white" }}>
+        <IconButton aria-label="Tutup keranjang" onClick={onClose} sx={{ color: "white" }}>
           <CloseIcon />
         </IconButton>
       </DialogTitle>
@@ -175,10 +177,10 @@ export default function CartPopup({ open, onClose, setCartCount }) {
       >
         {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
         {loading ? (
-          <Typography>Loading cart...</Typography>
+          <Typography>Memuat keranjang…</Typography>
         ) : menuItems.length === 0 ? (
           <Typography color="text.secondary">
-            No items found in cart.
+            Keranjang masih kosong. Pilih menu lalu tekan tombol keranjang.
           </Typography>
         ) : (
           <Grid container spacing={2}>
@@ -211,7 +213,7 @@ export default function CartPopup({ open, onClose, setCartCount }) {
                   <CardContent sx={{ flexGrow: 1, p: 1 }}>
                     <Typography fontWeight="bold">{item.name}</Typography>
                     <Typography variant="body2" color="primary.main">
-                      Rp {item.pivot.subtotal_price.toLocaleString()}
+                      Rp {Number(item.pivot.subtotal_price).toLocaleString("id-ID")}
                     </Typography>
 
                     <Box
@@ -233,6 +235,7 @@ export default function CartPopup({ open, onClose, setCartCount }) {
                           }
                         }}
                         value="minus"
+                        aria-label={`Kurangi ${item.name}`}
                       >
                         -
                       </Button>
@@ -245,6 +248,7 @@ export default function CartPopup({ open, onClose, setCartCount }) {
                         variant="outlined"
                         size="small"
                         value="plus"
+                        aria-label={`Tambah ${item.name}`}
                         onClick={() =>
                           handleUpdateCart(item.id, item.pivot.quantity + 1)
                         }
@@ -259,7 +263,7 @@ export default function CartPopup({ open, onClose, setCartCount }) {
                         onClick={() => handleDeleteCart(item.id, 0)}
                         sx={{ ml: "auto" }}
                       >
-                        Delete
+                        Hapus
                       </Button>
                     </Box>
                   </CardContent>
@@ -271,6 +275,9 @@ export default function CartPopup({ open, onClose, setCartCount }) {
 
         {menuItems.length > 0 && (
           <Box sx={{ mt: 3, textAlign: "right" }}>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+              {menuItems.reduce((n, item) => n + item.pivot.quantity, 0)} item · pembayaran dilanjutkan di halaman Xendit
+            </Typography>
             <Button
               variant="contained"
               sx={{

@@ -12,11 +12,9 @@ import {
   Tab,
   IconButton,
   Chip,
-  Rating,
 } from "@mui/material";
-import AddIcon from "@mui/icons-material/Add";
-import FavoriteIcon from "@mui/icons-material/Favorite";
-import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import LocalOfferIcon from "@mui/icons-material/LocalOffer";
 import OrderDetailDialog from "./MenuDetailsAdmin";
 import api from "../services/api";
@@ -29,7 +27,6 @@ export default function MenuCardAdmin({ initialMenus = [] }) {
   const [openAdd, setOpenAdd] = useState(false);
   const [openEdit, setOpenEdit] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
-  const [favorites, setFavorites] = useState({});
 
   const fetchMenus = async () => {
     try {
@@ -47,8 +44,11 @@ export default function MenuCardAdmin({ initialMenus = [] }) {
   }, []);
 
   const categories = ["All Menu", "Snack", "Main Course", "Beverage"];
+  const categoryLabel = { "All Menu": "Semua", Snack: "Camilan", "Main Course": "Makanan utama", Beverage: "Minuman" };
 
   const handleDeleteMenu = async (item_id) => {
+    const name = menuItems.find((m) => m.id === item_id)?.name || "menu ini";
+    if (!window.confirm(`Hapus ${name}? Menu yang dihapus tidak bisa dikembalikan.`)) return;
     try {
       await api.delete(`/admin/menus/${item_id}`);
       setMenuItems((prev) => prev.filter((item) => item.id !== item_id));
@@ -61,13 +61,6 @@ export default function MenuCardAdmin({ initialMenus = [] }) {
     setSelectedTab(newValue);
   };
 
-  const handleToggleFavorite = (itemId, event) => {
-    event.stopPropagation();
-    setFavorites((prev) => ({
-      ...prev,
-      [itemId]: !prev[itemId],
-    }));
-  };
 
   const filteredItems = menuItems.filter((item) => {
     const matchesCategory =
@@ -118,7 +111,7 @@ export default function MenuCardAdmin({ initialMenus = [] }) {
           }}
           onClick={() => setOpenAdd(true)}
         >
-          + Add New Menu
+          + Tambah menu
         </Button>
       </Box>
 
@@ -127,13 +120,16 @@ export default function MenuCardAdmin({ initialMenus = [] }) {
         <Tabs
           value={selectedTab}
           onChange={handleTabChange}
-          centered
+          variant="scrollable"
+          scrollButtons="auto"
+          allowScrollButtonsMobile
           sx={{
+            "& .MuiTabs-flexContainer": { justifyContent: { md: "center" } },
             "& .MuiTab-root": {
               textTransform: "none",
               fontSize: "1rem",
               fontWeight: 500,
-              minWidth: 120,
+              minWidth: { xs: "auto", sm: 120 },
               color: "text.secondary",
             },
             "& .Mui-selected": {
@@ -143,7 +139,7 @@ export default function MenuCardAdmin({ initialMenus = [] }) {
           }}
         >
           {categories.map((label, index) => (
-            <Tab key={index} label={label} />
+            <Tab key={index} label={categoryLabel[label] || label} />
           ))}
         </Tabs>
       </Box>
@@ -185,6 +181,10 @@ export default function MenuCardAdmin({ initialMenus = [] }) {
                 <CardMedia
                   component="img"
                   image={item.image_url}
+                  loading="lazy"
+                  decoding="async"
+                  width={400}
+                  height={200}
                   alt={item.name}
                   sx={{
                     height: 200,
@@ -192,28 +192,9 @@ export default function MenuCardAdmin({ initialMenus = [] }) {
                   }}
                 />
 
-                <IconButton
-                  onClick={(e) => handleToggleFavorite(item.id, e)}
-                  sx={{
-                    position: "absolute",
-                    top: 8,
-                    right: 8,
-                    backgroundColor: "rgba(255, 255, 255, 0.9)",
-                    "&:hover": {
-                      backgroundColor: "rgba(255, 255, 255, 1)",
-                    },
-                  }}
-                >
-                  {favorites[item.id] ? (
-                    <FavoriteIcon sx={{ color: "red" }} />
-                  ) : (
-                    <FavoriteBorderIcon />
-                  )}
-                </IconButton>
-
                 <Chip
                   icon={<LocalOfferIcon />}
-                  label={item.type}
+                  label={categoryLabel[item.type] || item.type}
                   size="small"
                   sx={{
                     position: "absolute",
@@ -277,7 +258,7 @@ export default function MenuCardAdmin({ initialMenus = [] }) {
                     textOverflow: "ellipsis",
                   }}
                 >
-                  {item.description}
+                  {item.description && item.description !== "No Description" ? item.description : "\u00a0"}
                 </Typography>
 
                 <Typography
@@ -294,63 +275,35 @@ export default function MenuCardAdmin({ initialMenus = [] }) {
                     textOverflow: "ellipsis",
                   }}
                 >
-                  Stock: {item.stock}
+                  Stok: {item.stock}
                 </Typography>
-
-                <Box
-                  sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    mb: 2,
-                  }}
-                >
-                  <Rating
-                    value={item.rating || 4.5}
-                    precision={0.5}
-                    readOnly
-                    size="small"
-                  />
-                  <Typography
-                    variant="body2"
-                    sx={{ ml: 1, color: "text.secondary" }}
-                  >
-                    {item.rating || 4.5} ({item.total_reviews || 0})
-                  </Typography>
-                </Box>
 
                 <Box sx={{ display: "flex", gap: 1 }}>
                   <Button
-                    variant="contained"
-                    startIcon={<AddIcon />}
+                    variant="outlined"
+                    startIcon={<EditIcon />}
+                    aria-label={`Ubah ${item.name}`}
                     onClick={(e) => {
                       e.stopPropagation();
                       setSelectedItem(item);
                       setOpenEdit(true);
                     }}
-                    sx={{
-                      mt: "auto",
-                      borderColor: "#2c96c1ff",
-                      border: 1,
-                      background: "transparent",
-                      color: "black",
-                    }}
+                    sx={{ mt: "auto", flex: 1 }}
                   >
-                    Edit
+                    Ubah
                   </Button>
                   <Button
-                    variant="contained"
-                    startIcon={<AddIcon />}
+                    variant="outlined"
+                    color="error"
+                    startIcon={<DeleteOutlineIcon />}
+                    aria-label={`Hapus ${item.name}`}
                     onClick={(e) => {
                       e.stopPropagation();
                       handleDeleteMenu(item.id);
                     }}
-                    sx={{
-                      mt: "auto",
-                      background:
-                        "linear-gradient(45deg, #050163ff, #2c96c1ff)",
-                    }}
+                    sx={{ mt: "auto", flex: 1 }}
                   >
-                    Delete
+                    Hapus
                   </Button>
                 </Box>
               </CardContent>

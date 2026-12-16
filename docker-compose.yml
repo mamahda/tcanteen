@@ -1,0 +1,46 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8061:80"
+    environment:
+      APP_NAME: TCanteen
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: https://tcanteen.dretarastra.my.id
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: canteen
+      DB_USERNAME: canteen
+      DB_PASSWORD: canteen
+      # The repo has no sessions/cache/jobs tables, so keep these off the database
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+      LOG_CHANNEL: stderr
+      # Read by compose from ./.env (never baked into the image)
+      XENDIT_SECRET_KEY: ${XENDIT_SECRET_KEY:-}
+      XENDIT_WEBHOOK_TOKEN: ${XENDIT_WEBHOOK_TOKEN:-}
+    volumes:
+      - storage:/var/www/html/storage/app
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.4
+    ports:
+      - "3361:3306"
+    environment:
+      MYSQL_DATABASE: canteen
+      MYSQL_USER: canteen
+      MYSQL_PASSWORD: canteen
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - dbdata:/var/lib/mysql
+    restart: unless-stopped
+
+volumes:
+  dbdata:
+  storage:

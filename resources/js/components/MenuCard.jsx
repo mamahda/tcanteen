@@ -12,17 +12,14 @@ import {
   Tab,
   IconButton,
   Chip,
-  Rating,
   Snackbar,
   Alert,
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
-import FavoriteIcon from "@mui/icons-material/Favorite";
-import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import LocalOfferIcon from "@mui/icons-material/LocalOffer";
 import OrderDetailDialog from "./MenuDetails";
 import api from "../services/api";
-import { usePage } from "@inertiajs/react";
+import { router, usePage } from "@inertiajs/react";
 
 export default function MenuCard({
   searchQuery,
@@ -35,11 +32,11 @@ export default function MenuCard({
   const [selectedTab, setSelectedTab] = useState(0);
   const [open, setOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
-  const [favorites, setFavorites] = useState({});
   const [cartItems, setCartItems] = useState({});
   const [errorNotif, setErrorNotif] = useState({
     open: false,
     message: "",
+    severity: "error",
   });
 
   useEffect(() => {
@@ -87,12 +84,17 @@ export default function MenuCard({
   }, [auth?.user]);
 
   const categories = ["All Menu", "Snack", "Main Course", "Beverage"];
+  const categoryLabel = { "All Menu": "Semua", Snack: "Camilan", "Main Course": "Makanan utama", Beverage: "Minuman" };
 
   const handleTabChange = (event, newValue) => {
     setSelectedTab(newValue);
   };
 
   const handleAddToCart = async (item_id) => {
+    if (!auth?.user) {
+      router.visit("/login");
+      return;
+    }
     try {
       const currentQuantity = cartItems[item_id] || 0;
       const newQuantity = currentQuantity + 1;
@@ -119,22 +121,22 @@ export default function MenuCard({
           setCartCount((prev) => prev + 1);
         }
       }
+      const name = menuItems.find((m) => m.id === item_id)?.name || "Menu";
+      setErrorNotif({
+        open: true,
+        message: `${name} masuk keranjang (${newQuantity}x)`,
+        severity: "success",
+      });
     } catch (err) {
       setErrorNotif({
         open: true,
-        message: `${err.response?.data?.message || err.message}`,
+        message: err.response?.data?.message || "Gagal menambahkan ke keranjang. Coba lagi.",
+        severity: "error",
       });
       console.error("Error adding to cart:", err.response?.data || err);
     }
   };
 
-  const handleToggleFavorite = (itemId, event) => {
-    event.stopPropagation();
-    setFavorites((prev) => ({
-      ...prev,
-      [itemId]: !prev[itemId],
-    }));
-  };
 
   const filteredItems = menuItems.filter((item) => {
     const matchesCategory =
@@ -151,18 +153,21 @@ export default function MenuCard({
 
   return (
     <>
-      <Container maxWidth="xl" sx={{ mt: 8, mb: 8 }}>
+      <Container id="menu" maxWidth="xl" sx={{ mt: { xs: 3, sm: 8 }, mb: 8, scrollMarginTop: { xs: 120, sm: 80 } }}>
         <Box sx={{ borderBottom: 1, borderColor: "divider", mb: 4 }}>
           <Tabs
             value={selectedTab}
             onChange={handleTabChange}
-            centered
+            variant="scrollable"
+            scrollButtons="auto"
+            allowScrollButtonsMobile
             sx={{
+              "& .MuiTabs-flexContainer": { justifyContent: { md: "center" } },
               "& .MuiTab-root": {
                 textTransform: "none",
                 fontSize: "1.2rem",
                 fontWeight: 500,
-                minWidth: 150,
+                minWidth: { xs: "auto", sm: 150 },
                 color: "text.secondary",
               },
               "& .Mui-selected": {
@@ -174,7 +179,7 @@ export default function MenuCard({
             {categories.map((label, index) => (
               <Tab
                 key={index}
-                label={label}
+                label={categoryLabel[label] || label}
                 disableRipple
                 sx={{
                   mx: 1,
@@ -198,7 +203,7 @@ export default function MenuCard({
             pb: 1,
           }}
         >
-          {filteredItems.map((item) => {
+          {filteredItems.map((item, index) => {
             const isOutOfStock = item.stock === 0;
 
             return (
@@ -230,6 +235,10 @@ export default function MenuCard({
                     <CardMedia
                       component="img"
                       image={item.image_url}
+                      loading={index < 3 ? "eager" : "lazy"}
+                      decoding="async"
+                      width={400}
+                      height={200}
                       alt={item.name}
                       sx={{
                         height: 200,
@@ -238,7 +247,7 @@ export default function MenuCard({
                     />
                     {isOutOfStock && (
                       <Chip
-                        label="Out of Stock"
+                        label="Habis"
                         color="default"
                         sx={{
                           position: "absolute",
@@ -251,28 +260,9 @@ export default function MenuCard({
                       />
                     )}
 
-                    <IconButton
-                      onClick={(e) => handleToggleFavorite(item.id, e)}
-                      sx={{
-                        position: "absolute",
-                        top: 8,
-                        right: 8,
-                        backgroundColor: "rgba(255, 255, 255, 0.9)",
-                        "&:hover": {
-                          backgroundColor: "rgba(255, 255, 255, 1)",
-                        },
-                      }}
-                    >
-                      {favorites[item.id] ? (
-                        <FavoriteIcon sx={{ color: "red" }} />
-                      ) : (
-                        <FavoriteBorderIcon />
-                      )}
-                    </IconButton>
-
                     <Chip
                       icon={<LocalOfferIcon />}
-                      label={item.type}
+                      label={categoryLabel[item.type] || item.type}
                       size="small"
                       sx={{
                         position: "absolute",
@@ -338,29 +328,8 @@ export default function MenuCard({
                         textOverflow: "ellipsis",
                       }}
                     >
-                      {item.description}
+                      {item.description && item.description !== "No Description" ? item.description : "\u00a0"}
                     </Typography>
-
-                    <Box
-                      sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        mb: 2,
-                      }}
-                    >
-                      <Rating
-                        value={item.rating || 4.5}
-                        precision={0.5}
-                        readOnly
-                        size="small"
-                      />
-                      <Typography
-                        variant="body2"
-                        sx={{ ml: 1, color: "text.secondary" }}
-                      >
-                        {item.rating || 4.5} ({item.total_reviews || 0})
-                      </Typography>
-                    </Box>
 
                     <Box
                       sx={{
@@ -372,7 +341,6 @@ export default function MenuCard({
                     >
                       <Button
                         variant="contained"
-                        startIcon={<AddIcon />}
                         onClick={(e) => {
                           e.stopPropagation();
                           if (isOutOfStock) return;
@@ -390,7 +358,7 @@ export default function MenuCard({
                           },
                         }}
                       >
-                        View Details
+                        Lihat detail
                       </Button>
                       <Button
                         variant="contained"
@@ -405,7 +373,7 @@ export default function MenuCard({
                           background: "#30468b",
                         }}
                       >
-                        Add To Cart
+                        Tambah
                       </Button>
                     </Box>
                   </CardContent>
@@ -423,6 +391,7 @@ export default function MenuCard({
             setCartCount={setCartCount}
             cartItems={cartItems}
             setCartItems={setCartItems}
+            onAdded={(message) => setErrorNotif({ open: true, message, severity: "success" })}
           />
         )}
 
@@ -436,12 +405,12 @@ export default function MenuCard({
       </Container>
       <Snackbar
         open={errorNotif.open}
-        autoHideDuration={3000}
+        autoHideDuration={2500}
         onClose={() => setErrorNotif({ ...errorNotif, open: false })}
-        anchorOrigin={{ vertical: "top", horizontal: "center" }}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
       >
         <Alert
-          severity="error"
+          severity={errorNotif.severity || "error"}
           variant="filled"
           onClose={() => setErrorNotif({ ...errorNotif, open: false })}
           sx={{ width: "100%" }}
